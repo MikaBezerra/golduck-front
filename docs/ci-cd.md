@@ -32,6 +32,12 @@ Fluxo: branch da feature → PR (squash) para `develop` → `develop` levada par
 - O release-please roda a cada push na `main`, mas abre o PR de release na `develop`, a branch padrão do
   repositório. O merge dele (versão e `CHANGELOG.md`) vai para a produção no próximo `git push origin develop:main`.
 - Nunca faça commit direto na `main`: o próximo envio deixaria de ser um avanço direto e seria recusado.
+  Um PR de `develop` para `main` com squash também cria um commit novo na `main`. Se acontecer, alinhe trazendo a
+  `main` para a `develop` (`git switch develop && git merge origin/main && git push`) e siga com o
+  `git push origin develop:main`.
+- O `deploy.yml` publica com o `.git` fora da pasta, para a CLI não mandar o autor do commit: no plano Hobby a
+  Vercel deixa o deploy `BLOCKED` (e a CLI esperando) quando o autor é uma conta do GitHub fora do time, como nos
+  commits feitos pelo site do GitHub (e-mail `noreply`).
 - A `main` passou a ser a `develop` em 04/12/2026 (o commit inicial que o GitHub criou foi descartado).
 
 - O título do PR segue o Conventional Commits, em português depois do prefixo (`feat: tabela do resumo`).

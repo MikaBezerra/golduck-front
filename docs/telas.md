@@ -4,6 +4,18 @@ Todas as telas, menos o login, ficam dentro da moldura (`core/layout/shell`): me
 rodapé ([visual-e-layout.md](visual-e-layout.md)). As telas mensais usam o **mês selecionado no topo**
 (`SelectedMonthService`): trocar o mês ali atualiza a tela aberta, e o mês escolhido sobrevive a um F5.
 
+**Mês padrão = ciclo atual**, não o mês do calendário: antes de abrir a moldura, o resolver
+`core/month/reference-month.resolver.ts` busca `GET /credit-cards/bills/reference-month` (`ReferenceMonthService`).
+É o mês das faturas que acabaram de fechar enquanto alguma não foi paga; quando todas foram pagas, o das faturas
+abertas (regra no back, `regras-de-negocio.md`). Ex.: em 28/11, com as faturas de dezembro fechadas, abre em
+dezembro até todas serem pagas, depois em janeiro; nunca em novembro.
+
+- Se o usuário já escolheu um mês nesta aba, o ciclo atual não passa por cima. O mês automático não é guardado
+  na aba: um F5 busca o ciclo de novo.
+- Fora do ciclo atual, o botão **"Ciclo atual"** do seletor volta para ele (o texto de ajuda diz qual mês é).
+- Marcar ou desmarcar uma fatura como paga (Faturas) atualiza o ciclo atual sem mudar o mês da tela.
+- Se a busca falhar ou passar de 5 s, a tela abre no mês do calendário.
+
 | Rota | Tela | Pasta |
 | --- | --- | --- |
 | `/login` | Login | `features/auth` |

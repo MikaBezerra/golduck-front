@@ -2,6 +2,7 @@ import type { Routes } from '@angular/router';
 
 import { authGuard, guestGuard } from './core/auth/auth.guard';
 import { ShellComponent } from './core/layout/shell.component';
+import { referenceMonthResolver } from './core/month/reference-month.resolver';
 
 /**
  * Mapa de telas da aplicação.
@@ -19,6 +20,8 @@ export const routes: Routes = [
         component: ShellComponent,
         canActivate: [authGuard],
         canActivateChild: [authGuard],
+        // Mês padrão das telas: o ciclo atual das faturas (não o mês do calendário).
+        resolve: { referenceMonth: referenceMonthResolver },
         children: [
             {
                 path: 'despesas',

@@ -22,6 +22,7 @@ import { Tooltip } from 'primeng/tooltip';
 import { of } from 'rxjs';
 
 import { ApiError } from '../../../core/api/api-error';
+import { ReferenceMonthService } from '../../../core/month/reference-month.service';
 import { SelectedMonthService } from '../../../core/month/selected-month.service';
 import { NotificationService } from '../../../core/notification/notification.service';
 import { storageKey } from '../../../core/storage/storage-key';
@@ -117,6 +118,7 @@ export class CardExpensesPageComponent implements OnInit {
     private readonly notifications = inject(NotificationService);
     private readonly lookups = inject(ExpenseLookupsService);
     private readonly selectedMonth = inject(SelectedMonthService);
+    private readonly referenceMonth = inject(ReferenceMonthService);
 
     protected readonly month = this.selectedMonth.month;
     protected readonly cards = signal<CreditCard[]>([]);
@@ -408,6 +410,8 @@ export class CardExpensesPageComponent implements OnInit {
                 this.savingPayment.set(false);
                 this.notifications.success(paid ? 'Fatura marcada como paga.' : 'Pagamento da fatura desmarcado.');
                 this.billsSummary.reload();
+                // Pagar a última fatura do ciclo faz o ciclo atual andar (botão "Ciclo atual" do topo).
+                this.referenceMonth.refresh();
             },
             error: (error: unknown) => {
                 this.savingPayment.set(false);

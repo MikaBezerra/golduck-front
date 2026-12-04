@@ -1,5 +1,6 @@
 import { routes } from '../../app.routes';
 import { SUMMARY_ROUTES } from '../../features/summary/summary.routes';
+import { referenceMonthResolver } from '../month/reference-month.resolver';
 import { NAV_GROUPS, SUMMARY_ITEM } from './navigation';
 
 /** Caminhos de primeiro nível dentro do layout (ex.: "despesas"). */
@@ -16,6 +17,12 @@ describe('menu de navegação', () => {
         for (const item of NAV_GROUPS.flatMap((group) => group.items)) {
             expect(paths, `rota de "${item.label}"`).toContain(item.route.replace(/^\//, ''));
         }
+    });
+
+    it('o layout busca o ciclo atual antes de abrir (mês padrão das telas)', () => {
+        const shell = routes.find((route) => route.path === '' && route.children);
+
+        expect(shell?.resolve?.['referenceMonth']).toBe(referenceMonthResolver);
     });
 
     it('o Resumo aponta para uma rota da feature de resumo', () => {

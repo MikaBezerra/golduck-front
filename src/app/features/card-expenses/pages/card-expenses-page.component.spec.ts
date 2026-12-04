@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 
+import { ReferenceMonthService } from '../../../core/month/reference-month.service';
 import { SelectedMonthService } from '../../../core/month/selected-month.service';
 import { ConfirmService } from '../../../core/notification/confirm.service';
 import { NotificationService } from '../../../core/notification/notification.service';
@@ -70,6 +71,7 @@ describe('CardExpensesPageComponent (faturas do cartão)', () => {
         unmarkBillPaid: vi.fn(),
     };
     const cardSync = { syncCard: vi.fn(), syncAll: vi.fn() };
+    const referenceMonth = { refresh: vi.fn() };
     let notifications: NotificationsMock;
 
     function render(
@@ -88,6 +90,7 @@ describe('CardExpensesPageComponent (faturas do cartão)', () => {
         creditCards.unmarkBillPaid.mockReset();
         cardSync.syncCard.mockReset();
         cardSync.syncAll.mockReset();
+        referenceMonth.refresh.mockReset();
         notifications = notificationsMock();
 
         const fixture = renderComponent(CardExpensesPageComponent, {}, [
@@ -95,6 +98,7 @@ describe('CardExpensesPageComponent (faturas do cartão)', () => {
             { provide: CardExpenseService, useValue: cardExpenses },
             { provide: CreditCardService, useValue: creditCards },
             { provide: CardSyncService, useValue: cardSync },
+            { provide: ReferenceMonthService, useValue: referenceMonth },
             { provide: CardImportService, useValue: { findAll: () => of([]) } },
             { provide: CategoryService, useValue: { findAll: () => of([aCategory({ id: 'category-1' })]) } },
             { provide: PersonService, useValue: { findAll: () => of([]) } },
@@ -259,7 +263,7 @@ describe('CardExpensesPageComponent (faturas do cartão)', () => {
             expect(text()).toContain('Marcar como paga');
         });
 
-        it('marcar como paga avisa e recarrega o resumo; erro vira aviso e também recarrega', () => {
+        it('marcar como paga avisa, recarrega o resumo e o ciclo atual; erro vira aviso e também recarrega', () => {
             const { page } = render();
             const loads = creditCards.summarizeBills.mock.calls.length;
             creditCards.markBillPaid.mockReturnValue(of(aBillSummaryItem({ status: 'paid' })));
@@ -269,6 +273,7 @@ describe('CardExpensesPageComponent (faturas do cartão)', () => {
             expect(creditCards.markBillPaid).toHaveBeenCalledWith('card-1', '2026-11');
             expect(notifications.success).toHaveBeenCalledWith('Fatura marcada como paga.');
             expect(creditCards.summarizeBills.mock.calls.length).toBe(loads + 1);
+            expect(referenceMonth.refresh).toHaveBeenCalledTimes(1);
 
             creditCards.markBillPaid.mockReturnValue(apiError(409, 'CREDIT_CARD_BILL_NOT_CLOSED', 'Ainda não fechou.'));
             page.markBillPaid();

@@ -5,6 +5,19 @@ Interface web do **Golduck** (projeto Finanças) — *Make your money count.* Co
 
 Angular 21 · PrimeNG 21 · Tailwind CSS 4 · signals · Vitest.
 
+![Visão geral: entrada, despesas, reserva e saldo do mês, com o gráfico do ano](docs/images/visao-geral.png)
+
+| Faturas | Resumo |
+| --- | --- |
+| ![Faturas do mês por cartão, com status, limite disponível e as compras](docs/images/faturas.png) | ![Resumo do mês em tabela, com o líquido de cada pessoa](docs/images/resumo.png) |
+
+<p align="center">
+  <img src="docs/images/celular-faturas.png" alt="Tela de faturas no celular, com a barra de navegação inferior" width="260" />
+</p>
+
+<sub>Prints com dados fictícios. O app está no ar em <https://golduck-financas.vercel.app>, para uso pessoal e
+com acesso restrito.</sub>
+
 ## Como rodar
 
 Pré-requisitos: Node 22 (`^22.12`, versão no [`.nvmrc`](.nvmrc): `nvm use`) e o back-end rodando em

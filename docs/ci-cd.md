@@ -23,7 +23,15 @@ antes de decidir; se a atualização precisar de mudança no código, feche o PR
 
 ## Branches e versões
 
-Fluxo: branch da feature → PR (squash) para `develop` → PR de `develop` para `main` → release-please.
+Fluxo: branch da feature → PR (squash) para `develop` → `develop` levada para a `main` → release-please.
+
+- **Levar a develop para a produção:** `git push origin develop:main`, um avanço direto (fast-forward) da `main`,
+  sem PR. O repositório só aceita squash, e um squash da `develop` na `main` faria as duas histórias divergirem.
+  O push na `main` publica a produção (`https://golduck-financas.vercel.app`). Publique o back antes do front
+  quando o front depender de uma API nova.
+- Depois do merge do PR de release na `main`, traga o commit para a `develop`
+  (`git switch develop && git merge --ff-only origin/main && git push`), senão o próximo envio é recusado.
+- A `main` passou a ser a `develop` em 04/12/2026 (o commit inicial que o GitHub criou foi descartado).
 
 - O título do PR segue o Conventional Commits, em português depois do prefixo (`feat: tabela do resumo`).
 - `feat` sobe a versão minor; `fix` sobe a patch; `feat!`/`BREAKING CHANGE` sobe a major (antes da 1.0, `feat`

@@ -39,7 +39,7 @@ Não há `.env` no front: tudo o que vai para o bundle é público, então não 
 | Ambiente | Projeto na Vercel | Endereço | `API_ORIGIN` (back) |
 | --- | --- | --- | --- |
 | develop | `golduck-front-develop` | `https://golduck-front-develop.vercel.app` | `https://golduck-back-develop.vercel.app` |
-| produção | `golduck-front` | a definir | endereço do back de produção |
+| produção | `golduck-front` | `https://golduck-financas.vercel.app` (também `golduck-front.vercel.app`) | `https://golduck-back.vercel.app` |
 
 - Um projeto por ambiente, sempre publicado como produção daquele projeto: URL fixa e sem a proteção que o
   plano Hobby põe nos deploys de preview.

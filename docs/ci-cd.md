@@ -29,8 +29,9 @@ Fluxo: branch da feature → PR (squash) para `develop` → `develop` levada par
   sem PR. O repositório só aceita squash, e um squash da `develop` na `main` faria as duas histórias divergirem.
   O push na `main` publica a produção (`https://golduck-financas.vercel.app`). Publique o back antes do front
   quando o front depender de uma API nova.
-- Depois do merge do PR de release na `main`, traga o commit para a `develop`
-  (`git switch develop && git merge --ff-only origin/main && git push`), senão o próximo envio é recusado.
+- O release-please roda a cada push na `main`, mas abre o PR de release na `develop`, a branch padrão do
+  repositório. O merge dele (versão e `CHANGELOG.md`) vai para a produção no próximo `git push origin develop:main`.
+- Nunca faça commit direto na `main`: o próximo envio deixaria de ser um avanço direto e seria recusado.
 - A `main` passou a ser a `develop` em 04/12/2026 (o commit inicial que o GitHub criou foi descartado).
 
 - O título do PR segue o Conventional Commits, em português depois do prefixo (`feat: tabela do resumo`).

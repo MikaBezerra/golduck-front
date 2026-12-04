@@ -332,6 +332,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/credit-cards/bills/reference-month": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ciclo atual: o mês que as telas abrem por padrão
+         * @description O mês das faturas que acabaram de fechar enquanto alguma tiver o que pagar sem estar paga; quando todas foram pagas, o mês das faturas abertas. Faturas mais antigas não contam. Sem cartão ativo, o mês de hoje.
+         */
+        get: operations["CreditCardController_referenceMonth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/credit-cards/{id}": {
         parameters: {
             query?: never;
@@ -703,8 +723,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Resumo do mês em tabela: uma coluna por pessoa, linhas prontas e a quebra do líquido de cada pessoa
-         * @description Despesas do cartão entram pelo mês da fatura, sem as excluídas. A reserva do mês fica fora de expensesTotal, mas entra no saldo e na divisão como gasto compartilhado. Líquido individual = (entrada − compartilhadas − reserva) / pessoas ativas − despesas individuais. Em breakdown: beforeReserve − individual − reserve = net (a reserva entra uma vez só). reserve.accumulated soma todas as reservas até o mês, inclusive.
+         * Resumo do mês em tabela: entrada e compartilhado no total, individual e resultado por pessoa, e a quebra do líquido
+         * @description Despesas do cartão entram pelo mês da fatura, sem as excluídas. A reserva do mês fica fora de expensesTotal, mas entra no saldo e na divisão como gasto compartilhado. Líquido individual = (entrada − compartilhadas − reserva) / pessoas ativas − despesas individuais. Entrada e Compartilhado só têm o total (perPerson false); Individual e Resultado têm uma coluna por pessoa, e o Resultado é Entrada − Gastos = Líquido. Em breakdown: beforeReserve − individual − reserve = net (a reserva entra uma vez só). reserve.accumulated soma todas as reservas até o mês, inclusive.
          */
         get: operations["SummaryController_findStatement"];
         put?: never;
@@ -1289,6 +1309,13 @@ export interface components {
             /** @description Cartões ativos e os inativos com compras no mês, por nome */
             cards: components["schemas"]["CreditCardBillSummaryItem"][];
         };
+        CreditCardReferenceMonthResponse: {
+            /**
+             * @description Mês das faturas que acabaram de fechar enquanto alguma tiver o que pagar sem estar paga; depois, o das faturas abertas. Sem cartão ativo, o mês de hoje
+             * @example 2026-11
+             */
+            month: string;
+        };
         UpdateCreditCardDto: {
             name?: string;
             active?: boolean;
@@ -1722,8 +1749,8 @@ export interface components {
             /** @example Internet */
             title: string;
             /**
-             * @description Valor em reais, como texto com ponto decimal
-             * @example 1234.56
+             * @description Valor em reais, como texto com ponto decimal. Diferente de zero; negativo é um acerto entre pessoas
+             * @example -150.00
              */
             amount: string;
             /**
@@ -1766,8 +1793,8 @@ export interface components {
         ManualExpenseChangesDto: {
             title?: string;
             /**
-             * @description Valor em reais, como texto com ponto decimal
-             * @example 1234.56
+             * @description Valor em reais, como texto com ponto decimal. Diferente de zero; negativo é um acerto entre pessoas
+             * @example -150.00
              */
             amount?: string;
             /**
@@ -1985,7 +2012,7 @@ export interface components {
              */
             total: string | null;
             /**
-             * @description Um valor por coluna (mesma ordem de columns); null = não se aplica
+             * @description Um valor por coluna (mesma ordem de columns); null = não se aplica. Vazio nas seções com perPerson false
              * @example [
              *       "1000.00",
              *       "1000.00"
@@ -1995,15 +2022,17 @@ export interface components {
             /** @description Linhas de detalhe (cada despesa, cada cartão) */
             children: components["schemas"]["SummaryStatementRowDto"][];
             /** @enum {string} */
-            style: "item" | "detail" | "subtotal" | "result" | "highlight";
+            style: "item" | "detail" | "subtotal" | "highlight";
         };
         SummaryStatementSectionDto: {
             /** @enum {string} */
             id: "income" | "shared" | "individual" | "result";
             /** @example Compartilhado */
             title: string;
-            /** @example Dividido igualmente entre as pessoas ativas */
+            /** @example Gastos sem pessoa e a reserva, divididos igualmente */
             hint: string;
+            /** @description false = só a coluna Total (Entrada e Compartilhado, divididos igualmente); true = uma coluna por pessoa (Individual e Resultado) */
+            perPerson: boolean;
             rows: components["schemas"]["SummaryStatementRowDto"][];
         };
         SummaryStatementBreakdownDto: {
@@ -3132,6 +3161,37 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["CreditCardBillsSummaryResponse"];
+                    };
+                };
+            };
+            /** @description Erro: { error: { code, message, requestId, details? } } */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorResponseDto"];
+                };
+            };
+        };
+    };
+    CreditCardController_referenceMonth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Sucesso */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CreditCardReferenceMonthResponse"];
                     };
                 };
             };

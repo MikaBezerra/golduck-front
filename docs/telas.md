@@ -53,8 +53,12 @@ pessoas**; o front converte para `{ split: 'SHARED' }` ou `{ split: 'PERSONAL', 
 
 ## Resumo (`/resumo`)
 
-- Tabela do mês com uma coluna de total e uma por pessoa ativa: entrada, o que é compartilhado (dividido
-  igualmente), o que é de cada um e os líquidos. Linhas com seta abrem os detalhes (cada despesa, cada cartão).
+- Duas tabelas (`components/summary-statement-table`), lado a lado em telas largas:
+  - **Entrada e Compartilhado** (fixos, cartões, reserva): **só o total**, sem coluna por pessoa, porque a
+    divisão é sempre igual entre as pessoas ativas (seções com `perPerson: false`).
+  - **Individual e Resultado**: uma coluna por pessoa. O Resultado lê de cima para baixo:
+    **Entrada** (a parte de cada um) **(−) Gastos** (a parte do compartilhado + os individuais) **(=) Líquido**.
+- Linhas com seta abrem os detalhes (cada despesa, cada cartão); "Abrir detalhes" vale para as duas tabelas.
 - Pessoas inativas aparecem só se tiverem gasto individual no mês (e não entram na divisão).
 - A tabela vem pronta do back (linhas, valores e estilos); o front só formata e mostra.
 - Com compras do cartão sem pessoa no mês (`pending`), mostra o aviso acima da tabela.

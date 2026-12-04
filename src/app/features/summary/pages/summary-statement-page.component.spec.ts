@@ -29,14 +29,15 @@ const STATEMENT = {
         {
             id: 'shared',
             title: 'Compartilhado',
-            hint: 'Dividido igualmente entre as pessoas ativas',
+            hint: 'Gastos sem pessoa e a reserva, divididos igualmente',
+            perPerson: false,
             rows: [
                 {
                     id: 'shared-fixed',
                     label: 'Gastos fixos',
                     note: null,
                     total: '100.00',
-                    cells: ['100.00'],
+                    cells: [],
                     style: 'item',
                     children: [
                         {
@@ -44,16 +45,42 @@ const STATEMENT = {
                             label: 'Luz',
                             note: null,
                             total: '100.00',
-                            cells: null,
+                            cells: [],
                             style: 'detail',
                             children: [],
                         },
                     ],
                 },
+            ],
+        },
+        {
+            id: 'result',
+            title: 'Resultado',
+            hint: 'Entrada menos os gastos de cada um',
+            perPerson: true,
+            rows: [
                 {
-                    id: 'shared-net',
-                    label: 'Líquido',
-                    note: null,
+                    id: 'income-share',
+                    label: 'Entrada',
+                    note: 'a parte de cada um',
+                    total: '50.00',
+                    cells: ['50.00'],
+                    style: 'item',
+                    children: [],
+                },
+                {
+                    id: 'spent',
+                    label: '(−) Gastos',
+                    note: 'compartilhado + individual',
+                    total: '100.00',
+                    cells: ['100.00'],
+                    style: 'item',
+                    children: [],
+                },
+                {
+                    id: 'net',
+                    label: '(=) Líquido',
+                    note: 'o que sobra para cada um',
                     total: '-50.00',
                     cells: ['-50.00'],
                     style: 'highlight',
@@ -121,6 +148,37 @@ describe('SummaryStatementPageComponent (resumo do mês em tabela)', () => {
         expect(page.statement()).toBe(STATEMENT);
         expect(text()).toContain('Gastos fixos');
         expect(text()).toContain('Compartilhado');
+        expect(text()).toContain('(=) Líquido');
+    });
+
+    it('entrada e compartilhado só com o total; individual e resultado com uma coluna por pessoa', () => {
+        const { fixture } = render('USER');
+        const tables = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('table'));
+        const headers = (table: HTMLTableElement): string[] =>
+            Array.from(table.querySelectorAll('thead th')).map((cell) => cell.textContent?.trim() ?? '');
+
+        expect(tables).toHaveLength(2);
+        expect(headers(tables[0])).toEqual(['Item', 'Total']);
+        expect(headers(tables[0]).join(' ')).not.toContain('Ana');
+        expect(tables[0].textContent).toContain('Gastos fixos');
+        expect(headers(tables[1])).toEqual(['Item', 'Total', 'A Ana']);
+        expect(tables[1].textContent).toContain('(−) Gastos');
+        expect(tables[1].querySelector('.text-negative')?.textContent).toContain('-R$');
+    });
+
+    it('a seta de uma linha abre os detalhes dela', () => {
+        const { fixture } = render('USER');
+        const element = fixture.nativeElement as HTMLElement;
+        const button = element.querySelector(
+            'button[aria-label="Abrir detalhes de Gastos fixos"]',
+        ) as HTMLButtonElement;
+
+        expect(element.textContent).not.toContain('Luz');
+        button.click();
+        fixture.detectChanges();
+
+        expect(element.textContent).toContain('Luz');
+        expect(button.getAttribute('aria-expanded')).toBe('true');
     });
 
     it('abre e fecha todos os detalhes', () => {

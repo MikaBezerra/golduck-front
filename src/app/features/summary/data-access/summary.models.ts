@@ -33,12 +33,21 @@ export type SummaryPerson = ApiSchemas['SummaryPersonDto'];
 export type SummaryNetByPerson = ApiSchemas['SummaryNetByPersonDto'];
 
 /**
- * Resumo do mês em tabela (`GET /summary/statement?month=AAAA-MM`), pronto do back: uma coluna por
- * pessoa (`columns`), as seções com as linhas (`total` e um valor por coluna em `cells`, na mesma ordem
- * de `columns`), a quebra do líquido de cada pessoa (`breakdown`) e a reserva do mês e acumulada.
- * O front só formata e mostra.
+ * Resumo do mês em tabela (`GET /summary/statement?month=AAAA-MM`), pronto do back: as pessoas
+ * (`columns`), as seções com as linhas (`total` e, nas seções `perPerson`, um valor por pessoa em `cells`,
+ * na mesma ordem de `columns`), a quebra do líquido de cada pessoa (`breakdown`) e a reserva do mês e
+ * acumulada. O front só formata e mostra.
  */
 export type SummaryStatement = ApiSchemas['SummaryStatementResponse'];
+
+/**
+ * Uma seção da tabela. `perPerson` false (Entrada e Compartilhado): só o total, porque a divisão é igual
+ * entre as pessoas ativas; true (Individual e Resultado): uma coluna por pessoa.
+ */
+export type SummaryStatementSection = ApiSchemas['SummaryStatementSectionDto'];
+
+/** Uma pessoa da tabela (ativa ou inativa com gasto individual no mês). */
+export type SummaryStatementColumn = ApiSchemas['SummaryStatementColumnDto'];
 
 /**
  * Uma linha da tabela. `null` em `total` ou numa célula = não se aplica ("—"). O OpenAPI do back

@@ -104,6 +104,9 @@ Cada pessoa ativa recebe por e-mail o próprio resumo do mês (regras e configur
   categoria**: categorias são só das compras do cartão.
 - Nova despesa: título, valor, pessoa (obrigatória) e "repetir até dezembro", que
   cria uma despesa independente em cada mês até o fim do ano (o diálogo mostra quantas).
+- **Valor negativo** (acerto entre pessoas): se a Ana deve 150,00 ao Bruno, lança-se 150,00 para a Ana e
+  −150,00 para o Bruno. Zero é recusado. Na lista, valores negativos aparecem com o sinal e na cor de negativo
+  (`signedMoneyValidators` em `shared/money/money-input.ts`; a edição em lote aceita o mesmo).
 - Editar: o mês fica travado e só o que mudou é enviado. Pessoa desativada continua visível
   na despesa antiga, marcada como "(desativada)".
 - Seleção de várias linhas: editar em lote (campo vazio = manter; "Compartilhada" ou uma pessoa vale para

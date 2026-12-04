@@ -31,11 +31,15 @@
                     mode="currency"
                     currency="BRL"
                     locale="pt-BR"
-                    [min]="0"
+                    [min]="-moneyMax"
                     [max]="moneyMax"
                     placeholder="R$ 0,00"
                     [fluid]="true"
+                    aria-describedby="expense-amount-help"
                 />
+                <small id="expense-amount-help" class="text-muted-color">
+                    Negativo para um acerto: quem recebe lança o mesmo valor com sinal de menos.
+                </small>
                 <app-field-error [control]="form.controls.amount" [messages]="moneyMessages" />
             </div>
 

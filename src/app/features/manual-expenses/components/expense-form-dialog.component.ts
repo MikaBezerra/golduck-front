@@ -27,7 +27,7 @@ import { choiceOf, personChoiceOptions, splitOfChoice } from '../../../shared/ex
 import { FieldErrorComponent } from '../../../shared/forms/field-error.component';
 import { applyServerErrors, revealFormErrors, setServerError } from '../../../shared/forms/form-errors';
 import { amountToNumber, numberToAmount } from '../../../shared/money/money';
-import { MONEY_ERROR_MESSAGES, MONEY_MAX, moneyValidators } from '../../../shared/money/money-input';
+import { MONEY_MAX, SIGNED_MONEY_ERROR_MESSAGES, signedMoneyValidators } from '../../../shared/money/money-input';
 import { dateToMonthKey, formatMonth, monthKeyToDate } from '../../../shared/month/month';
 import { MonthPipe } from '../../../shared/month/month.pipe';
 import { ExpenseLookupsService } from '../data-access/expense-lookups.service';
@@ -60,7 +60,10 @@ const FIELD_MAP: Readonly<Record<string, string>> = {
     replicateUntilYearEnd: 'replicate',
 };
 
-/** Lança uma despesa nova ou edita uma existente. Despesa não tem categoria (só as compras do cartão). */
+/**
+ * Lança uma despesa nova ou edita uma existente. Despesa não tem categoria (só as compras do cartão).
+ * O valor pode ser negativo: um acerto entre pessoas (quem deve lança o valor, quem recebe o mesmo negativo).
+ */
 @Component({
     selector: 'app-expense-form-dialog',
     imports: [
@@ -92,7 +95,7 @@ export class ExpenseFormDialogComponent {
 
     protected readonly titleMaxLength = EXPENSE_TITLE_MAX_LENGTH;
     protected readonly moneyMax = MONEY_MAX;
-    protected readonly moneyMessages = MONEY_ERROR_MESSAGES;
+    protected readonly moneyMessages = SIGNED_MONEY_ERROR_MESSAGES;
     protected readonly saving = signal(false);
 
     protected readonly form = new FormGroup({
@@ -101,7 +104,8 @@ export class ExpenseFormDialogComponent {
             nonNullable: true,
             validators: [Validators.required, Validators.maxLength(EXPENSE_TITLE_MAX_LENGTH)],
         }),
-        amount: new FormControl<number | null>(null, moneyValidators),
+        /** Negativo é um acerto entre pessoas; zero não. */
+        amount: new FormControl<number | null>(null, signedMoneyValidators),
         /** A escolha do select: id da pessoa ou "Compartilhada" (`SHARED_CHOICE`). Obrigatória. */
         personId: new FormControl<string | null>(null, Validators.required),
         replicate: new FormControl(false, { nonNullable: true }),

@@ -18,7 +18,7 @@ import { ConfirmService } from '../../../core/notification/confirm.service';
 import { NotificationService } from '../../../core/notification/notification.service';
 import { remoteData } from '../../../shared/data/remote-data';
 import { splitLabel } from '../../../shared/expense-split/expense-split';
-import { sumAmounts } from '../../../shared/money/money';
+import { amountToCents, sumAmounts } from '../../../shared/money/money';
 import { BrlPipe } from '../../../shared/money/brl.pipe';
 import { MonthPipe } from '../../../shared/month/month.pipe';
 import { PageHeaderComponent } from '../../../shared/ui/page-header.component';
@@ -108,6 +108,11 @@ export class ManualExpensesPageComponent implements OnInit {
     public ngOnInit(): void {
         // Despesa não tem categoria: aqui só as pessoas.
         this.lookups.load({ categories: false });
+    }
+
+    /** Despesa negativa (acerto entre pessoas) aparece na cor de valores negativos, além do sinal. */
+    protected isNegative(amount: string): boolean {
+        return amountToCents(amount) < 0;
     }
 
     protected openCreate(): void {

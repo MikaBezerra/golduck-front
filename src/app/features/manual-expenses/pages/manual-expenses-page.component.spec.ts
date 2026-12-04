@@ -81,10 +81,24 @@ describe('ManualExpensesPageComponent (despesas do mês)', () => {
             return (fixture.nativeElement as HTMLElement).textContent ?? '';
         };
 
-        return { page: internals<Internals>(fixture), month, text };
+        return { fixture, page: internals<Internals>(fixture), month, text };
     }
 
     afterEach(() => sessionStorage.clear());
+
+    it('despesa negativa (acerto entre pessoas) aparece com o sinal e na cor de negativo', () => {
+        const { fixture, month, text } = render();
+        expenses.findByMonth.mockReturnValue(
+            of([aManualExpense({ id: 'e-3', title: 'Acerto', amount: '-150.00', personId: 'p-ana' })]),
+        );
+
+        month.next();
+        TestBed.tick();
+
+        expect(text()).toMatch(/-R\$\s150,00/);
+        const negatives = (fixture.nativeElement as HTMLElement).querySelectorAll('td.text-negative');
+        expect(negatives.length).toBe(2);
+    });
 
     it('busca as despesas do mês selecionado e mostra o nome da pessoa (sem categoria nem busca de categorias)', () => {
         const { page, text } = render();

@@ -24,7 +24,7 @@ import { personChoiceOptions, splitOfChoice } from '../../../shared/expense-spli
 import { FieldErrorComponent } from '../../../shared/forms/field-error.component';
 import { applyServerErrors, revealFormErrors, setServerError } from '../../../shared/forms/form-errors';
 import { numberToAmount } from '../../../shared/money/money';
-import { MONEY_ERROR_MESSAGES, MONEY_MAX, MONEY_MIN } from '../../../shared/money/money-input';
+import { MONEY_MAX, nonZeroValidator, SIGNED_MONEY_ERROR_MESSAGES } from '../../../shared/money/money-input';
 import { ExpenseLookupsService } from '../data-access/expense-lookups.service';
 import {
     EXPENSE_TITLE_MAX_LENGTH,
@@ -56,7 +56,7 @@ export class ExpenseBulkEditDialogComponent {
 
     protected readonly titleMaxLength = EXPENSE_TITLE_MAX_LENGTH;
     protected readonly moneyMax = MONEY_MAX;
-    protected readonly moneyMessages = MONEY_ERROR_MESSAGES;
+    protected readonly moneyMessages = SIGNED_MONEY_ERROR_MESSAGES;
     protected readonly saving = signal(false);
     protected readonly nothingToChange = signal(false);
 
@@ -66,7 +66,12 @@ export class ExpenseBulkEditDialogComponent {
 
     protected readonly form = new FormGroup({
         title: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(EXPENSE_TITLE_MAX_LENGTH)] }),
-        amount: new FormControl<number | null>(null, [Validators.min(MONEY_MIN), Validators.max(MONEY_MAX)]),
+        /** Vazio mantém o valor; negativo é um acerto entre pessoas; zero não. */
+        amount: new FormControl<number | null>(null, [
+            nonZeroValidator,
+            Validators.min(-MONEY_MAX),
+            Validators.max(MONEY_MAX),
+        ]),
         personId: new FormControl<string | null>(null),
     });
 

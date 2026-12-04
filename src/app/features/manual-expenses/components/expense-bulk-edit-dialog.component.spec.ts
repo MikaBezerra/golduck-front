@@ -77,7 +77,17 @@ describe('ExpenseBulkEditDialogComponent (várias despesas de uma vez)', () => {
         dialog.save();
 
         expect(expenses.updateMany).not.toHaveBeenCalled();
-        expect(dialog.form.get('amount')?.hasError('min')).toBe(true);
+        expect(dialog.form.get('amount')?.hasError('zero')).toBe(true);
+    });
+
+    it('valor negativo (acerto entre pessoas) é enviado com o sinal', () => {
+        const { dialog } = open();
+        expenses.updateMany.mockReturnValue(of([]));
+
+        dialog.form.patchValue({ amount: -80 });
+        dialog.save();
+
+        expect(expenses.updateMany).toHaveBeenCalledWith(expect.objectContaining({ changes: { amount: '-80.00' } }));
     });
 
     it('erros do back vão para o campo certo (inclusive changes.*)', () => {

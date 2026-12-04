@@ -117,7 +117,19 @@ describe('ExpenseFormDialogComponent', () => {
 
         expect(expenses.create).not.toHaveBeenCalled();
         expect(dialog.form.get('title')?.hasError('required')).toBe(true);
-        expect(dialog.form.get('amount')?.hasError('min')).toBe(true);
+        expect(dialog.form.get('amount')?.hasError('zero')).toBe(true);
+    });
+
+    it('aceita valor negativo: um acerto entre pessoas', () => {
+        const { dialog } = open();
+        expenses.create.mockReturnValue(of([aManualExpense()]));
+
+        dialog.form.patchValue({ title: 'Acerto com a Ana', amount: -150.5, personId: 'p-ana' });
+        dialog.save();
+
+        expect(expenses.create).toHaveBeenCalledWith(
+            expect.objectContaining({ amount: '-150.50', split: 'PERSONAL', personId: 'p-ana' }),
+        );
     });
 
     it('na edição, trava o mês e envia só o que mudou', () => {

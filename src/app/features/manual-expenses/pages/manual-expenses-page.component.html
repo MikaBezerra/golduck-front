@@ -80,7 +80,8 @@
                 <td class="hidden text-muted-color md:table-cell">{{ expense.personName }}</td>
                 <td
                     class="text-right font-medium whitespace-nowrap tabular-nums"
-                    [class.text-muted-color]="expense.paid"
+                    [class.text-muted-color]="expense.paid && !isNegative(expense.amount)"
+                    [class.text-negative]="isNegative(expense.amount)"
                 >
                     {{ expense.amount | brl }}
                 </td>
@@ -126,7 +127,12 @@
                     <td class="font-semibold">Total do mês</td>
                     <td class="hidden md:table-cell"></td>
                     <td class="hidden md:table-cell"></td>
-                    <td class="text-right font-semibold whitespace-nowrap tabular-nums">{{ total() | brl }}</td>
+                    <td
+                        class="text-right font-semibold whitespace-nowrap tabular-nums"
+                        [class.text-negative]="isNegative(total())"
+                    >
+                        {{ total() | brl }}
+                    </td>
                     <td class="text-right text-sm text-muted-color">
                         <span class="hidden sm:inline">
                             {{ rows().length }} {{ rows().length === 1 ? 'item' : 'itens' }}

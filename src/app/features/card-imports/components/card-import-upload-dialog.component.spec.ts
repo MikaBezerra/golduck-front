@@ -162,7 +162,13 @@ describe('CardImportUploadDialogComponent (enviar fatura: arquivo → revisão �
         }
 
         it('a pré-visualização leva à revisão, com uma linha por compra e a sugestão do back', () => {
-            const { dialog } = reviewing([transaction({ key: 'k1', nickname: 'Feira', categoryId: 'c-outros' })]);
+            const { fixture, dialog } = reviewing([
+                transaction({ key: 'k1', nickname: 'Feira', categoryId: 'c-outros' }),
+            ]);
+            // Desenha a etapa de revisão de fato (sem esperar a detecção automática, que depende do tempo).
+            fixture.detectChanges();
+
+            expect(document.body.textContent).toContain('Nada foi gravado ainda');
 
             expect(cardImports.preview).toHaveBeenCalledWith({
                 cardId: 'card-1',

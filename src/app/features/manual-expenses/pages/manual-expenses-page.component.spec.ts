@@ -206,9 +206,11 @@ describe('ManualExpensesPageComponent (despesas do mês)', () => {
         expect(text()).toContain('25% pago');
         expect(text()).not.toContain('Por categoria');
 
+        // Relativo: quantas buscas houve antes depende de o mês de hoje ser ou não o do teste.
+        const loads = expenses.summarize.mock.calls.length;
         page.togglePaid(page.rows()[0]);
 
-        expect(expenses.summarize).toHaveBeenCalledTimes(2);
+        expect(expenses.summarize).toHaveBeenCalledTimes(loads + 1);
     });
 
     it('mês sem despesas: só os totais zerados, sem a barra de pago', () => {

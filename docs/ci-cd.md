@@ -16,6 +16,8 @@ O `.github/dependabot.yml` abre PRs semanais (segundas) para a `develop`, com o 
   que precisam subir juntos) e outro com as do resto. Versão grande (major) de outro pacote vem num PR próprio.
 - **Ignorados**: major do Angular, do `angular-eslint` e do PrimeNG, e minor/major do TypeScript (a faixa
   aceita é definida pelo Angular). Essas atualizações são feitas à mão, com `ng update`, que roda as migrações.
+  Também o major do Vitest e do `@vitest/*` (o `@angular/build` 21 aceita só o Vitest 4) e do `@primeuix/themes`
+  (a versão 3 é a do PrimeNG 22); eles sobem junto com o Angular 22.
 - **GitHub Actions**: um PR por action com versão nova.
 
 PR do Dependabot com CI verde pode ir para a `develop` (squash). CI vermelho: leia as notas de versão no PR

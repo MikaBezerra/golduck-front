@@ -24,6 +24,14 @@ updates:
         update-types: [version-update:semver-major]
       - dependency-name: typescript
         update-types: [version-update:semver-major, version-update:semver-minor]
+      # O construtor de testes do Angular 21 (@angular/build) aceita só o Vitest 4; o Vitest 5 vem com o Angular 22.
+      - dependency-name: vitest
+        update-types: [version-update:semver-major]
+      - dependency-name: '@vitest/*'
+        update-types: [version-update:semver-major]
+      # O @primeuix/themes 3 é o tema do PrimeNG 22; sobe junto com ele.
+      - dependency-name: '@primeuix/themes'
+        update-types: [version-update:semver-major]
     # Cada pacote entra no primeiro grupo que combina: os do Angular sobem juntos (um sozinho quebra o build).
     groups:
       angular:
